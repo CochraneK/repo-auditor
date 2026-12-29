@@ -1,9 +1,9 @@
 {
   "schema_version": 3,
   "scope": "public-pages-bundle",
-  "repository_count": 5,
+  "repository_count": 6,
   "todo_count": 6,
-  "live_visibility_exclusions": 2,
+  "live_visibility_exclusions": 0,
   "audit_sidecars": [
     "repo-auditor-2026-09-17.json"
   ],

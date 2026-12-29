@@ -1,15 +1,15 @@
 # Public GitHub 项目总控
 
-> Snapshot: 2026-09-23 · Public repositories only
+> Snapshot: 2026-12-29 · Public repositories only
 
 这个文件和 GitHub Pages 工作台只包含**当前实时仍为 Public 的仓库**。Private 项目的名称、URL、SHA、优先级、管理备注和 findings 不进入公开控制层；经过单独审查的静态 Showcase 走 `docs/showcase/` 独立白名单。
 
 ## 当前统计
 
-- Public repositories: **7**
-- CONTINUE: **6**
-- STOP: **1**
-- P0 NOW: **2**
+- 公开清单共 **6** 项
+- 继续维护 **5** 项
+- 暂停开发 **1** 项
+- 其中 P0 项目有 **2** 项
 
 ## CONTINUE · 按优先级排序
 
@@ -19,14 +19,13 @@
 | **95** | P0-NOW | `ai-uni` | 近期主打，但方向可能走偏；优先做去留/大改决策和路线校正。 |
 | **65** | P2-PLANNED | `repo-auditor` | 2026-09-17 自审：GO remediation、live visibility fail-closed、Public/Private publication boundary 与 Coverage/CI 分离均已收口；当前仅剩 LICENSE owner-choice 与 private PAT coverage external-blocked。 |
 | **50** | P2-PLANNED | `persona-test` | 当前质量不满意，后续需要较大幅度重做。 |
-| **35** | P3-LATER | `changan` | 后续还要继续打磨，但不是近期主线。 |
-| **35** | P3-LATER | `we-read-template` | 可复刻的 WeRead sanitized starter 已建立；后续主要随上游 we-read 的接口、隐私策略和兼容性变化维护。 |
+| **35** | P3-LATER | `novel2game` | 后续还要继续打磨，但不是近期主线。 |
 
 ## STOP · 当前不用做
 
 | Repo | 当前判断 |
 |---|---|
-| `ming` | 2026-09-17 双层审查：产品与工程均已成熟，暂停主动开发并进入 maintenance；仅在真实 bug、史实/数据纠错或兼容性破坏时重新打开，不做无证据 UI 重构。 |
+| `book-meal` | 沿用原项目的维护状态。旧审计保留在历史记录中，待新版本复核。 |
 
 ## Privacy boundary
 

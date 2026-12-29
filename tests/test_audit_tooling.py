@@ -320,6 +320,28 @@ class PublicationGateTests(unittest.TestCase):
 
 
 class FreshnessTests(unittest.TestCase):
+    def test_rename_includes_both_paths_for_metadata_exclusions(self):
+        entry = {"status": "renamed", "filename": "audits/result.json", "previous_filename": "docs/app.js"}
+        with mock.patch.object(af, "request_json", return_value={"status": "ahead", "files": [entry]}):
+            paths = af.changed_files("owner/repo", "a" * 40, "b" * 40)
+        self.assertEqual(paths, ["audits/result.json", "docs/app.js"])
+        self.assertFalse(all(af.path_is_ignored(p, ["audits/**"]) for p in paths))
+
+    def test_truncated_or_invalid_comparisons_do_not_establish_equivalence(self):
+        entry = {"filename": "audits/result.json"}
+        for files in ([entry] * 300, [None], [entry, {}], [{**entry, "status": "renamed"}], None):
+            with self.subTest(files_type=type(files).__name__), mock.patch.object(
+                af, "request_json", return_value={"status": "ahead", "files": files}
+            ), self.assertRaises(RuntimeError):
+                af.changed_files("owner/repo", "a" * 40, "b" * 40)
+
+    def test_diverged_branches_do_not_qualify_for_exclusions(self):
+        for status in ("diverged", "behind", "identical"):
+            payload = {"status": status, "files": [{"filename": "audits/report.json"}]}
+            with self.subTest(status=status), mock.patch.object(af, "request_json", return_value=payload):
+                self.assertEqual(af.changed_files("owner/repo", "a" * 40, "b" * 40), [])
+
+
     def test_latest_sidecar_selected_per_repository(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

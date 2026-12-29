@@ -2,7 +2,7 @@
 
 > Generated from the public registry and privacy-safe account aggregate. Progress/priority is an operating signal, not a repository-quality score.
 
-- Registry snapshot: **2026-09-23**
+- Registry snapshot: **2026-12-29**
 - Coverage snapshot: **2026-10-01T07:13:13.969504+00:00**
 - Audit coverage: **PARTIAL**
 - Coverage baseline: **lower-bound**
@@ -28,7 +28,7 @@
 ## Public execution queue
 
 - CONTINUE: **5**
-- STOP / maintenance-only: **0**
+- STOP / maintenance-only: **1**
 - P0 · NOW: **2**
 - P1 · NEXT: **0**
 - P2 · PLANNED: **2**
@@ -41,7 +41,7 @@
 - **ai-uni** — P0-NOW · 95 priority
 - **repo-auditor** — P2-PLANNED · 65 priority
 - **persona-test** — P2-PLANNED · 50 priority
-- **we-read-template** — P3-LATER · 35 priority
+- **novel2game** — P3-LATER · 35 priority
 
 ## Public AI-readiness migration
 
@@ -49,7 +49,6 @@
 - **ai-uni** — AI_READY · 85/100 · missing validation, quick start
 - **repo-auditor** — AI_READY · 100/100
 - **persona-test** — NOT_READY · 20/100 · missing AGENTS, HANDOFF, STATUS, DECISIONS, architecture, validation, quick start
-- **we-read-template** — PARTIAL · 60/100 · missing HANDOFF, STATUS, DECISIONS, quick start
 
 ## Next gates
 

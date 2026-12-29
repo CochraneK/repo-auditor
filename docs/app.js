@@ -40,29 +40,73 @@
     return `<span class="badge ai-readiness ${klass}" title="AI readiness · ${esc(score)}/100">${esc(label)}</span>`;
   }
 
+  // Load the recorded report independently of GitHub availability.
   async function loadAudit(repo){
-    if(!repo.latest_audit)return;
     try{
       const path=repo.latest_audit.replace(/\.md$/i,".json");
-      const [a,h]=await Promise.all([
-        fetch("./data/"+path+"?t="+Date.now(),{cache:"no-store"}),
-        fetch(API_BASE+encodeURIComponent(repo.name)+"/commits?per_page=1",{cache:"no-store",headers:{Accept:"application/vnd.github+json"}})
-      ]);
-      if(!a.ok)throw new Error("audit "+a.status);
-      const sidecar=await a.json();
-      let head="";
-      if(h.ok){const commits=await h.json();head=Array.isArray(commits)&&commits[0]?.sha||""}
-      const audited=sidecar.audited_commit||"";
-      const open=(sidecar.findings||[]).filter(f=>f.status==="open");
+      const response=await fetch("./data/"+path+"?t="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw new Error("audit "+response.status);
+      const report=await response.json();
+      if(report.repository!=="CochraneK/"+repo.name||!Array.isArray(report.findings)){
+        throw new Error("Invalid audit report");
+      }
+      const open=report.findings.filter(f=>f.status==="open");
       repo._audit={
-        state:head&&audited&&head===audited?"current":"stale",
-        open,
-        date:sidecar.audit_date||"",
+        state:"checking",open,
+        date:report.audit_date||"",
         report:"./data/"+path,
         p0:open.filter(f=>f.severity==="P0").length,
         p1:open.filter(f=>f.severity==="P1").length
       };
-    }catch(e){repo._audit={state:"unknown",open:[],date:"",report:"",p0:0,p1:0}}
+      return report;
+    }catch{
+      repo._audit={state:"unavailable",open:[],date:"",report:"",p0:0,p1:0};
+      return null;
+    }
+  }
+
+  const freshAudit=repo=>["current","current-equivalent"].includes(repo._audit?.state);
+
+  // Published reports opt in to exact paths or directory/** prefixes.
+  function ignoredPath(name,patterns){
+    return typeof name==="string"&&name.length>0&&patterns.some(p=>
+      typeof p==="string"&&(p===name||(p.endsWith("/**")&&name.startsWith(p.slice(0,-2))))
+    );
+  }
+
+  async function auditState(repo,report){
+    const base=report.audited_commit;
+    const sha=value=>typeof value==="string"&&/^[0-9a-f]{40}$/.test(value);
+    if(!sha(base))return "unknown";
+    const api=API_BASE+encodeURIComponent(repo.name);
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),6000);
+    async function get(path){
+      const response=await fetch(api+path,{
+        cache:"no-store",signal:controller.signal,headers:{Accept:"application/vnd.github+json"}
+      });
+      if(!response.ok)throw new Error("GitHub "+response.status);
+      return response.json();
+    }
+    try{
+      const head=(await get("/commits?per_page=1"))?.[0]?.sha;
+      if(!sha(head))return "unknown";
+      if(head===base)return "current";
+      const patterns=report.freshness?.ignore_paths;
+      if(!Array.isArray(patterns)||!patterns.length)return "stale";
+      const {status,files}=await get("/compare/"+base+"..."+head);
+      // GitHub caps this list at 300 files. An incomplete diff cannot establish equivalence.
+      if(!Array.isArray(files)||files.length>=300)return "unknown";
+      if(status!=="ahead"||!files.length)return "stale";
+      const ignored=path=>ignoredPath(path,patterns);
+      return files.every(f=>ignored(f?.filename)&&
+        ((f.status!=="renamed"&&!("previous_filename" in f))||ignored(f.previous_filename)))
+        ?"current-equivalent":"stale";
+    }catch{
+      return "unknown";
+    }finally{
+      clearTimeout(timer);
+    }
   }
 
   function attentionRepos(){
@@ -85,11 +129,13 @@
   function renderMetrics(){
     const repos=data.repositories||[];
     const attention=attentionRepos();
-    const fresh=repos.filter(r=>r._audit?.state==="current").length;
+    const checked=repos.filter(r=>r._audit);
+    const checking=checked.some(r=>r._audit.state==="checking");
+    const unverified=checked.length&&checked.every(r=>["unavailable","unknown"].includes(r._audit.state));
     const count=(showcases.showcases||showcases.items||[]).length;
     $("repoCount").textContent=repos.length;
     $("attentionCount").textContent=attention.length;
-    $("freshAuditCount").textContent=fresh;
+    $("freshAuditCount").textContent=checking?"…":unverified?"—":checked.filter(freshAudit).length;
     $("showcaseCount").textContent=count;
     $("showcaseCountLarge").textContent=count;
     $("snapshotDate").textContent="Snapshot · "+(data.snapshot_date||"—");
@@ -146,20 +192,29 @@
       </article>`).join("")||`<div class="empty">No repositories match this view.</div>`;
   }
 
-  function renderAudits(){
+  function renderAudits(statusOnly=false){
     const audited=(data.repositories||[]).filter(r=>r._audit);
-    const findings=audited.flatMap(r=>(r._audit.open||[]).map(f=>({repo:r,f})));
+    const missing=audited.filter(r=>r._audit.state==="unavailable").length;
+    const loaded=audited.length-missing;
+    const labels=[`${loaded} ${loaded===1?"report":"reports"} loaded`,`${audited.filter(freshAudit).length} fresh`];
+    for(const [state,label] of Object.entries({checking:"checking",unknown:"unverified",stale:"stale",unavailable:"unavailable"})){
+      const count=audited.filter(r=>r._audit.state===state).length;
+      if(count)labels.push(`${count} ${label}`);
+    }
+    $("auditMeta").textContent=labels.join(" · ");
+    if(statusOnly)return;
+    const findings=audited.flatMap(r=>r._audit.open.map(f=>({repo:r,f})));
     const rank={P0:0,P1:1,P2:2,P3:3};
     findings.sort((a,b)=>(rank[a.f.severity]??9)-(rank[b.f.severity]??9)||b.repo.priority_score-a.repo.priority_score);
-    const fresh=audited.filter(r=>r._audit.state==="current").length;
-    $("auditMeta").textContent=`${audited.length} audited · ${fresh} fresh`;
-    $("auditList").innerHTML=findings.slice(0,8).map(({repo,f})=>`
+    const rows=findings.slice(0,8).map(({repo,f})=>`
       <article class="audit-row">
         <span class="severity ${esc(f.severity||"P3")}">${esc(f.severity||"P3")}</span>
         <span class="audit-repo">${esc(repo.name)}</span>
         <div class="audit-copy"><strong>${esc(f.title||"Open finding")}</strong><p>${esc(f.recommendation||"Review evidence and remediate.")}</p></div>
         <a class="audit-link" href="${repo._audit.report}" target="_blank" rel="noreferrer">Evidence ↗</a>
-      </article>`).join("")||`<div class="empty">No open structured findings in the published audit set.</div>`;
+      </article>`).join("");
+    $("auditList").innerHTML=rows+(missing?`<div class="empty">Some reports could not be loaded. Findings may be incomplete.</div>`:"")
+      ||`<div class="empty">No open structured findings in the published audit set.</div>`;
   }
 
   function renderPalette(q=""){
@@ -213,9 +268,14 @@
       if(o?.ok)overview=await o.json();
       const repos=data.repositories||[];
       enrichAIReadiness(repos);
-      await Promise.all(repos.filter(x=>x.latest_audit).map(loadAudit));
+      const audited=repos.filter(x=>x.latest_audit);
+      const reports=await Promise.all(audited.map(loadAudit));
       renderMetrics();renderAttention();renderRepositories();renderAudits();renderPalette();wire();
       $("loading").classList.add("hidden");$("app").classList.remove("hidden");
+      await Promise.all(audited.map(async (repo,i)=>{
+        if(reports[i])repo._audit.state=await auditState(repo,reports[i]);
+      }));
+      renderMetrics();renderAttention();renderAudits(true);
     }catch(e){
       $("loading").classList.add("hidden");$("error").classList.remove("hidden");
       $("error").innerHTML="Unable to load the public control surface.<br><small>"+esc(e.message||e)+"</small>";
