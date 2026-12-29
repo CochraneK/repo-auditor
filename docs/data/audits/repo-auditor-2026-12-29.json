@@ -2,7 +2,7 @@
   "schema_version": 1,
   "repository": "CochraneK/repo-auditor",
   "audit_date": "2026-12-29",
-  "audited_commit": "175c6b5123133a21a69639e276ffef001e871e19",
+  "audited_commit": "ea9cb8db65aa9adc6b631a4f195285f47187c80b",
   "markdown": "audits/repo-auditor-2026-12-29.md",
   "decision": {
     "work_status": "CONTINUE",
@@ -87,6 +87,17 @@
       ],
       "recommendation": "Keep recorded findings available while checking freshness separately.",
       "remediation_class": "auto-fix"
+    },
+    {
+      "id": "RA-P2-009",
+      "severity": "P2",
+      "title": "Small screens hid evidence links and clipped the sorting control",
+      "status": "fixed",
+      "evidence": [
+        "Chromium checked 88 viewport widths from 320 to 1440 CSS pixels. Five filter and touch-link checks opened the expected evidence document."
+      ],
+      "recommendation": "Keep evidence links and filters visible when adjusting the dashboard layout.",
+      "remediation_class": "auto-fix"
     }
   ],
   "limitations": [
@@ -103,11 +114,6 @@
     "ignore_paths": [
       "audits/repo-auditor-2026-12-29.md",
       "audits/repo-auditor-2026-12-29.json",
-      "PORTFOLIO.md",
-      "portfolio/registry.json",
-      "docs/data/registry.json",
-      "docs/data/manifest.json",
-      "docs/data/audits/repo-auditor-2026-09-17.json",
       "docs/data/audits/repo-auditor-2026-12-29.json"
     ]
   },
@@ -147,13 +153,13 @@
     "reproducibility": {
       "score": 4,
       "evidence": [
-        "The branch and merge trees match. The public manifest also depends on live repository visibility."
+        "The report identifies the exact checked revision. The public manifest also depends on live repository visibility."
       ]
     },
     "release_engineering": {
       "score": 4,
       "evidence": [
-        "The push workflow and Pages deployment completed for the audited revision. The account check has a distinct preflight."
+        "The public build and deployment worked at the previous dashboard revision. The account scan has its own preflight."
       ]
     },
     "documentation_onboarding": {
