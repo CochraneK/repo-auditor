@@ -152,7 +152,7 @@ def render(overview: dict[str, Any], registry: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--overview", type=Path, default=Path("docs/data/portfolio-overview.json"))
-    parser.add_argument("--registry", type=Path, default=Path("portfolio/registry.json"))
+    parser.add_argument("--registry", type=Path, default=Path("docs/data/registry.json"))
     parser.add_argument("--out", type=Path, default=Path("PROGRESS_REPORT.md"))
     args = parser.parse_args()
     overview = json.loads(args.overview.read_text(encoding="utf-8"))

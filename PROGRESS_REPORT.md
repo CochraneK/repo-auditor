@@ -16,6 +16,7 @@
   - authenticated inventory is smaller than the trusted coverage baseline
   - private repository coverage is below the trusted coverage baseline
   - trusted coverage baseline is a lower bound, not an exact verified inventory
+  - Account scan blocked. The last successful inventory has been retained.
 
 ## AI-native continuity
 
@@ -26,12 +27,12 @@
 
 ## Public execution queue
 
-- CONTINUE: **6**
-- STOP / maintenance-only: **1**
+- CONTINUE: **5**
+- STOP / maintenance-only: **0**
 - P0 · NOW: **2**
 - P1 · NEXT: **0**
 - P2 · PLANNED: **2**
-- P3 · LATER: **2**
+- P3 · LATER: **1**
 - P4 · LOW: **0**
 
 ## Current public focus
@@ -40,7 +41,6 @@
 - **ai-uni** — P0-NOW · 95 priority
 - **repo-auditor** — P2-PLANNED · 65 priority
 - **persona-test** — P2-PLANNED · 50 priority
-- **changan** — P3-LATER · 35 priority
 - **we-read-template** — P3-LATER · 35 priority
 
 ## Public AI-readiness migration

@@ -8,6 +8,8 @@ A scheduled or dispatched `Portfolio Audit` may show:
 
 This is **not** proof that the scanner's code tests failed, and **not** proof that private repository coverage succeeded.
 
+The current workflow checks account access before collecting evidence. For a missing credential, a wrong account, or HTTP 401 it emits an `external-blocked` warning and skips private collection. The coverage report retains the previous inventory date, reports PARTIAL, and records a reason under `coverage.private_scan_issue`. Check that status when interpreting a successful public build. Unrelated service errors still fail the job.
+
 ## Observed checkpoint
 
 2026-11-01 scheduled run: https://github.com/CochraneK/repo-auditor/actions/runs/41285245958

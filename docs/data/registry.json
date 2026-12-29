@@ -53,25 +53,6 @@
       "last_commit_date": "2026-08-26"
     },
     {
-      "name": "changan",
-      "visibility": "public",
-      "work_status": "CONTINUE",
-      "priority_score": 35,
-      "priority_band": "P3-LATER",
-      "reason": "后续还要继续打磨，但不是近期主线。",
-      "last_commit_date": "2026-09-13"
-    },
-    {
-      "name": "ming",
-      "visibility": "public",
-      "work_status": "STOP",
-      "priority_score": 0,
-      "priority_band": "STOP",
-      "reason": "2026-09-17 双层审查：产品与工程均已成熟，暂停主动开发并进入 maintenance；仅在真实 bug、史实/数据纠错或兼容性破坏时重新打开，不做无证据 UI 重构。",
-      "last_commit_date": "2026-09-16",
-      "latest_audit": "audits/ming-2026-09-17.md"
-    },
-    {
       "name": "persona-test",
       "visibility": "public",
       "work_status": "CONTINUE",

@@ -11,7 +11,7 @@
 ## Current state · 2026-09-24
 
 - **Repository Control Center v2 is live** — the public Page now uses the calmer ARIS4C-family information hierarchy: 4 primary sections, 4 headline metrics, a small attention queue, a quiet repository list, compact audit evidence, and a separate showcase entry.
-- **Portfolio Audit: PASS** — unit tests, identity/privacy guard, visual UX audit, showcase audit, registry validation, freshness checks, and JavaScript syntax validation passed on the v2 rollout.
+- [Portfolio Audit checks](https://github.com/CochraneK/repo-auditor/actions/workflows/portfolio-audit.yml) validate the public build. [Coverage](PROGRESS_REPORT.md) reports the latest account inventory and any gaps.
 - **GitHub Pages: deployed successfully** — the public control surface is live from `main /docs`.
 - **Public boundary remains fail-closed** — current public registry exposes only Public repositories; Private repository names, URLs, SHAs, notes, and audit findings stay out of the control surface.
 - **15 reviewed public-safe static showcases** are available through the Showcase layer. Password-gated Private Showcase is a separate next step and is not represented as complete here.
@@ -218,10 +218,14 @@ Portfolio Command Center: https://cochranek.github.io/repo-auditor/
 
 源码在 `docs/`。Public Pages 是展示层，不是 private control plane。
 
+## Public publishing and account coverage
+
+Pushes rebuild the public registry using the repository workflow token. Only names verified as public and present in the registry are retained in the published readiness list. The existing monthly and manually requested account scans use `PORTFOLIO_AUDIT_TOKEN` separately. A missing or rejected account credential leaves the last snapshot date and counts intact, marks coverage as partial, and adds a warning to the job summary. Restore the read-only account credential in the repository’s Actions secrets, then run Portfolio Audit to refresh coverage. A successful public build alone does not establish account coverage.
+
 ## Public showcases
 
 `repo-auditor` can act as a public static showcase while source repositories remain Private. Reviewed artifacts are mirrored under `docs/showcase/`; the publication allowlist lives in `docs/showcase/manifest.json`.
 
 The showcase layer is intentionally separate from the audit registry. It may publish a project display name and the minimum static assets required for a reviewed demo, but it does not publish Private repository URLs, Git SHAs, internal findings/notes, credentials, real user/research data, admin surfaces, or unreviewed IP.
 
-When Pages is enabled, open `/showcase/` from the main audit terminal.
+The [CRIS compatibility link](https://cochranek.github.io/repo-auditor/showcase/cris/) opens the [local-only demo](https://cochranek.github.io/cris/?src=test). Visitors choose explicitly whether to open a recovery link in the main app. The [project gallery](https://cochranek.github.io/) hosts the current project previews.

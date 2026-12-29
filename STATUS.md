@@ -3,6 +3,10 @@
 ## State
 Active — GO mode.
 
+## Account coverage
+
+The December 1 scheduled run returned HTTP 401 for the account scan. Public builds recheck current public visibility independently. Account coverage remains partial until a valid credential is restored and a new inventory has been verified. See the [recovery steps](docs/runbooks/private-scan-401.md).
+
 ## Current capabilities
 - Account-wide inventory and evidence collection.
 - Deterministic engineering triage.

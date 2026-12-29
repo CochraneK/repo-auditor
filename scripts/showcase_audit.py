@@ -33,11 +33,6 @@ DISALLOWED_PATTERNS = {
     ),
 }
 
-# The CRIS public mirror deliberately points at the non-routable example.invalid
-# domain so its original CloudBase is never touched.
-ALLOWED_HOST_SNIPPETS = {"https://example.invalid/crisApi"}
-
-
 def load_manifest() -> dict:
     if not MANIFEST.exists():
         raise SystemExit("showcase manifest missing")
@@ -94,12 +89,8 @@ def audit_files() -> list[str]:
             if pattern.search(text):
                 errors.append(f"{rel}: secret pattern detected ({label})")
 
-        scan_text = text
-        for allowed in ALLOWED_HOST_SNIPPETS:
-            scan_text = scan_text.replace(allowed, "")
-
         for label, pattern in DISALLOWED_PATTERNS.items():
-            match = pattern.search(scan_text)
+            match = pattern.search(text)
             if match:
                 preview = match.group(0)[:140].replace("\n", " ")
                 errors.append(f"{rel}: disallowed public mirror content ({label}): {preview}")

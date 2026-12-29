@@ -1,11 +1,10 @@
 {
   "schema_version": 3,
   "scope": "public-pages-bundle",
-  "repository_count": 7,
+  "repository_count": 5,
   "todo_count": 6,
-  "live_visibility_exclusions": 0,
+  "live_visibility_exclusions": 2,
   "audit_sidecars": [
-    "ming-2026-09-17.json",
     "repo-auditor-2026-09-17.json"
   ],
   "private_repository_metadata_included": false,
