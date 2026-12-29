@@ -17,7 +17,7 @@
 |---:|---|---|---|
 | **96** | P0-NOW | `AI-Ques` | 2026-09-15 审计：继续保持 P0；先冻结功能扩张，修正“baseline”效度边界、收紧研究问题、拆分 Future Me、补版本化/测试，并修复 Future Me 渲染与本地数据隐私问题。 |
 | **95** | P0-NOW | `ai-uni` | 近期主打，但方向可能走偏；优先做去留/大改决策和路线校正。 |
-| **65** | P2-PLANNED | `repo-auditor` | 2026-09-17 自审：GO remediation、live visibility fail-closed、Public/Private publication boundary 与 Coverage/CI 分离均已收口；当前仅剩 LICENSE owner-choice 与 private PAT coverage external-blocked。 |
+| **65** | P2-PLANNED | `repo-auditor` | 12 月 29 日复核完成。公开工作台运行正常，账户扫描待恢复访问，复用许可待所有者决定。 |
 | **50** | P2-PLANNED | `persona-test` | 当前质量不满意，后续需要较大幅度重做。 |
 | **35** | P3-LATER | `novel2game` | 后续还要继续打磨，但不是近期主线。 |
 
