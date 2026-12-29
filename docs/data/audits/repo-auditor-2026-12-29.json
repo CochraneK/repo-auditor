@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "repository": "CochraneK/repo-auditor",
+  "audit_date": "2026-12-29",
+  "audited_commit": "175c6b5123133a21a69639e276ffef001e871e19",
+  "markdown": "audits/repo-auditor-2026-12-29.md",
+  "decision": {
+    "work_status": "CONTINUE",
+    "priority_score": 65,
+    "priority_band": "P2-PLANNED",
+    "note": "Maintain the public dashboard and the existing periodic checks. Verify the account scan separately after access is restored."
+  },
+  "quality_gates": {
+    "portfolio_audit": "pass",
+    "public_bundle": "pass",
+    "visual_ux": "pass",
+    "pages": "pass",
+    "private_account_coverage": "unknown"
+  },
+  "strengths": [
+    "Public project checks run independently of account access.",
+    "The browser reads recorded findings before attempting a live GitHub comparison."
+  ],
+  "findings": [
+    {
+      "id": "RA-P1-004",
+      "severity": "P1",
+      "title": "Account scan could not authenticate",
+      "status": "open",
+      "evidence": [
+        "In run 52440123312 the account preflight received HTTP 401 and skipped collection. The latest inventory remains the partial snapshot from 2026-10-01."
+      ],
+      "recommendation": "Restore the read-only Actions credential for the intended scope, rerun Portfolio Audit and check the new coverage date and totals.",
+      "remediation_class": "external-blocked"
+    },
+    {
+      "id": "RA-P1-001",
+      "severity": "P1",
+      "title": "No explicit reuse license",
+      "status": "open",
+      "evidence": [
+        "No LICENSE file exists at the audited revision."
+      ],
+      "recommendation": "The owner can decide on reuse terms before inviting redistribution.",
+      "remediation_class": "owner-choice"
+    },
+    {
+      "id": "RA-P2-005",
+      "severity": "P2",
+      "title": "Public checks depended on access to the account inventory",
+      "status": "fixed",
+      "evidence": [
+        "The public build and visibility check passed when the account preflight was blocked in run 52440123312."
+      ],
+      "recommendation": "Keep these operations separate and preserve the last observation date on failure.",
+      "remediation_class": "auto-fix"
+    },
+    {
+      "id": "RA-P2-006",
+      "severity": "P2",
+      "title": "Renamed projects disappeared from the active registry",
+      "status": "fixed",
+      "evidence": [
+        "The two destinations were public and each had the same repository ID as its former name. The rebuilt manifest includes six projects and six tasks."
+      ],
+      "recommendation": "Confirm identity and visibility again before accepting future renames.",
+      "remediation_class": "auto-fix"
+    },
+    {
+      "id": "RA-P2-007",
+      "severity": "P2",
+      "title": "The legacy demo could send visitors to a connected test",
+      "status": "fixed",
+      "evidence": [
+        "The browser completed the local demo with network writes blocked. Recovery links waited for an explicit visitor choice."
+      ],
+      "recommendation": "Recheck both paths after changes to the demo or recovery flow.",
+      "remediation_class": "auto-fix"
+    },
+    {
+      "id": "RA-P2-008",
+      "severity": "P2",
+      "title": "GitHub outages hid previously published findings",
+      "status": "fixed",
+      "evidence": [
+        "The dashboard tests cover denied, offline, slow and missing responses. Freshness checks reject incomplete or non-forward comparisons and account for renamed files."
+      ],
+      "recommendation": "Keep recorded findings available while checking freshness separately.",
+      "remediation_class": "auto-fix"
+    }
+  ],
+  "limitations": [
+    "Account-wide coverage is unverified. No private evidence was collected by the manual run.",
+    "Browser smoke checks used Chromium. The local demo test did not write to a production response service.",
+    "This review covers the audit tool, its public registry and the legacy demo entry. It does not certify each linked project."
+  ],
+  "recheck_triggers": [
+    "The account credential or intended scope changes.",
+    "A project changes its name, owner or visibility.",
+    "Audit logic, workflows, public data rules, demo links or the dashboard change."
+  ],
+  "freshness": {
+    "ignore_paths": [
+      "audits/repo-auditor-2026-12-29.md",
+      "audits/repo-auditor-2026-12-29.json",
+      "PORTFOLIO.md",
+      "portfolio/registry.json",
+      "docs/data/registry.json",
+      "docs/data/manifest.json",
+      "docs/data/audits/repo-auditor-2026-09-17.json",
+      "docs/data/audits/repo-auditor-2026-12-29.json"
+    ]
+  },
+  "publication_gate": {
+    "current_visibility": "public",
+    "recommendation": "public-ok",
+    "reasons": [
+      "The published records describe this public repository and its public checks.",
+      "The blocked account scan contributes only aggregate status. The report contains no credentials or private project identifiers."
+    ]
+  },
+  "quality_dimensions": {
+    "purpose_scope": {
+      "score": 5,
+      "evidence": [
+        "README, policy and runbooks distinguish project priority, engineering status and account coverage."
+      ]
+    },
+    "correctness": {
+      "score": 4,
+      "evidence": [
+        "103 tests pass. A successful account scan with restored access has not been observed."
+      ]
+    },
+    "security_privacy": {
+      "score": 4,
+      "evidence": [
+        "The public bundle checks repository identity and visibility. A denied credential skipped collection and preserved the prior snapshot."
+      ]
+    },
+    "supply_chain": {
+      "score": 4,
+      "evidence": [
+        "The reviewed workflow pins checkout to a commit SHA. The dashboard regression tests use Node built-ins."
+      ]
+    },
+    "reproducibility": {
+      "score": 4,
+      "evidence": [
+        "The branch and merge trees match. The public manifest also depends on live repository visibility."
+      ]
+    },
+    "release_engineering": {
+      "score": 4,
+      "evidence": [
+        "The push workflow and Pages deployment completed for the audited revision. The account check has a distinct preflight."
+      ]
+    },
+    "documentation_onboarding": {
+      "score": 4,
+      "evidence": [
+        "The README documents public reporting and audit freshness. The 401 runbook describes recovery."
+      ]
+    },
+    "maintainability": {
+      "score": 4,
+      "evidence": [
+        "Python fixtures and dashboard tests exercise renamed files, comparison limits and unavailable evidence."
+      ]
+    },
+    "community_surface": {
+      "score": 3,
+      "evidence": [
+        "The project has a public dashboard and a security policy. Reuse terms remain undecided."
+      ]
+    }
+  }
+}

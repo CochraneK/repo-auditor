@@ -85,9 +85,9 @@
       "work_status": "CONTINUE",
       "priority_score": 65,
       "priority_band": "P2-PLANNED",
-      "reason": "2026-09-17 自审：GO remediation、live visibility fail-closed、Public/Private publication boundary 与 Coverage/CI 分离均已收口；当前仅剩 LICENSE owner-choice 与 private PAT coverage external-blocked。",
+      "reason": "12 月 29 日复核完成。公开工作台运行正常，账户扫描待恢复访问，复用许可待所有者决定。",
       "last_commit_date": "2026-12-29",
-      "latest_audit": "audits/repo-auditor-2026-09-17.md"
+      "latest_audit": "audits/repo-auditor-2026-12-29.md"
     }
   ]
 }
