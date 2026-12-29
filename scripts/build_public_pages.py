@@ -21,7 +21,11 @@ def live_visibility(repository:str)->str:
         raise PublicBundleError(f"Cannot verify live visibility for {repository}; refusing publication") from exc
     except (urllib.error.URLError,TimeoutError) as exc:
         raise PublicBundleError(f"Cannot verify live visibility for {repository}; refusing publication") from exc
-    return "private" if bool(payload.get("private")) else "public"
+    if not isinstance(payload, dict) or "full_name" not in payload or "private" not in payload:
+        raise PublicBundleError("GitHub returned incomplete visibility information")
+    if str(payload["full_name"]).casefold() != repository.casefold():
+        return "non-public"  # A rename or transfer must be reviewed under its new name.
+    return "public" if payload["private"] is False and payload.get("visibility") == "public" else "non-public"
 def _safe_todos(todos_path:Path, public_names:set[str])->dict[str,Any]:
     todos=_load(todos_path); items=todos.get("items")
     if not isinstance(items,list): raise PublicBundleError("todos.items must be a list")
@@ -47,26 +51,46 @@ def build(registry_path:Path=REGISTRY,audits_dir:Path=AUDITS,out_dir:Path=OUT,vi
         safe.append(item)
     public_registry=dict(registry); public_registry["repositories"]=safe
     out_audits=out_dir/"audits"; out_audits.mkdir(parents=True,exist_ok=True)
-    for old in out_audits.glob("*.json"): old.unlink()
-    copied=[]
+    sidecars = []
     for repo in safe:
         latest=repo.get("latest_audit")
         if not latest: continue
         path=Path(str(latest))
-        if path.is_absolute() or ".." in path.parts or path.suffix.lower()!=".md" or not str(path).startswith("audits/"): raise PublicBundleError(f"Unsafe latest_audit path for {repo['name']}: {latest}")
+        if path.is_absolute() or ".." in path.parts or path.suffix.lower()!=".md" or not path.as_posix().startswith("audits/"): raise PublicBundleError(f"Unsafe latest_audit path for {repo['name']}: {latest}")
         sidecar=audits_dir/(path.stem+".json")
         if not sidecar.is_file(): raise PublicBundleError(f"Missing audit sidecar for {repo['name']}: {sidecar.name}")
         audit=_load(sidecar)
         if audit.get("repository")!=f"{owner}/{repo['name']}": raise PublicBundleError(f"Audit sidecar repository mismatch for {repo['name']}")
         publication=audit.get("publication_gate")
         if not isinstance(publication,dict) or publication.get("current_visibility")!="public": raise PublicBundleError(f"Public bundle refuses non-public audit sidecar: {sidecar.name}")
-        shutil.copyfile(sidecar,out_audits/sidecar.name); copied.append(sidecar.name)
-    out_dir.mkdir(parents=True,exist_ok=True)
-    (out_dir/"registry.json").write_text(json.dumps(public_registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        sidecars.append(sidecar)
+    # A previous account scan can outlive a repository's public visibility.
+    overview_path = out_dir / "portfolio-overview.json"
+    overview = _load(overview_path) if overview_path.is_file() else None
+    if overview is not None:
+        public_names = {row["name"] for row in safe}
+        rows = overview.get("public_ai_readiness", [])
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise PublicBundleError("Invalid public readiness records")
+        overview["public_ai_readiness"] = [row for row in rows if row.get("name") in public_names]
+
     source_todos=todos_path or (TODOS if registry_path.resolve()==REGISTRY.resolve() else None)
-    todo_count=0
+    public_todos = None
     if source_todos and source_todos.is_file():
         public_todos=_safe_todos(source_todos,{str(r["name"]) for r in safe})
+
+    # Do not clear a working bundle before all source records pass validation.
+    copied = [path.name for path in sidecars]
+    for sidecar in sidecars:
+        shutil.copyfile(sidecar, out_audits / sidecar.name)
+    for old in out_audits.glob("*.json"):
+        if old.name not in copied:
+            old.unlink()
+    (out_dir/"registry.json").write_text(json.dumps(public_registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if overview is not None:
+        overview_path.write_text(json.dumps(overview, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    todo_count=0
+    if public_todos is not None:
         (out_dir/"todos.json").write_text(json.dumps(public_todos,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         todo_count=len(public_todos["items"])
     manifest={"schema_version":3,"scope":"public-pages-bundle","repository_count":len(safe),"todo_count":todo_count,"live_visibility_exclusions":excluded,"audit_sidecars":sorted(copied),"private_repository_metadata_included":False,"visibility_policy":"live-github-fail-closed"}

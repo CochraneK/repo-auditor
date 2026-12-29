@@ -225,10 +225,65 @@ def scan(
     return private, summary
 
 
+def account_access_issue(owner: str) -> str | None:
+    """Only expected credential failures may skip the private scan."""
+    if not os.environ.get("GITHUB_TOKEN"):
+        return "missing-credential"
+    try:
+        viewer = request_json("/user")
+    except RuntimeError as exc:
+        if str(exc).startswith("GitHub API 401:"):
+            return "http-401"
+        raise
+    if not isinstance(viewer, dict) or not viewer.get("login"):
+        raise RuntimeError("GitHub did not return an account identity")
+    return None if viewer["login"].casefold() == owner.casefold() else "wrong-account"
+
+
+def record_blocked_scan(path: Path, category: str) -> None:
+    """Keep the previous evidence and date. Never count a skipped scan as a pass."""
+    if not path.exists():
+        return
+    previous = json.loads(path.read_text(encoding="utf-8"))
+    previous["audit_status"] = "PARTIAL"
+    coverage = previous.setdefault("coverage", {})
+    coverage["status"] = "partial"
+    coverage["private_scan_status"] = "blocked"
+    coverage["private_scan_issue"] = {
+        "classification": "external-blocked",
+        "category": category,
+        "unblock": "Restore PORTFOLIO_AUDIT_TOKEN in Actions secrets and rerun Portfolio Audit.",
+    }
+    reason = "Account scan blocked. The last successful inventory has been retained."
+    reasons = coverage.setdefault("reasons", [])
+    if reason not in reasons:
+        reasons.append(reason)
+    path.write_text(json.dumps(previous, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def account_preflight(owner: str, public_out: Path) -> int:
+    issue = account_access_issue(owner)
+    available = issue is None
+    if issue:
+        record_blocked_scan(public_out, issue)
+        message = (f"Private scan external-blocked ({issue}). Restore PORTFOLIO_AUDIT_TOKEN "
+                   "in Actions secrets and rerun Portfolio Audit. No private evidence was collected.")
+        print("::warning::" + message)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                print("### Private coverage blocked\n\n" + message, file=summary)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print("available=" + str(available).lower(), file=output)
+        return 0
+    return 0 if available else 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--owner", default=os.environ.get("GITHUB_REPOSITORY_OWNER", "CochraneK"))
     parser.add_argument("--allow-private", action="store_true")
+    parser.add_argument("--check-access", action="store_true", help="Check the account scan credential without collecting repository data")
     parser.add_argument("--baseline", type=Path, default=BASELINE)
     parser.add_argument("--expected-total", type=int)
     parser.add_argument("--expected-private", type=int)
@@ -236,6 +291,8 @@ def main() -> int:
     parser.add_argument("--private-out", type=Path, default=PRIVATE_OUT)
     parser.add_argument("--public-out", type=Path, default=PUBLIC_OUT)
     args = parser.parse_args()
+    if args.check_access:
+        return account_preflight(args.owner, args.public_out)
 
     if not os.environ.get("GITHUB_TOKEN"):
         raise SystemExit("GITHUB_TOKEN is required for account-wide scanning")

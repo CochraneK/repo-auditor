@@ -94,6 +94,17 @@
     $("showcaseCountLarge").textContent=count;
     $("snapshotDate").textContent="Snapshot · "+(data.snapshot_date||"—");
     $("footerDate").textContent=data.snapshot_date||"—";
+    const coverage=overview?.coverage;
+    const blocked=coverage?.private_scan_status==="blocked";
+    const complete=overview?.audit_status==="PASS" && coverage?.status==="complete";
+    $("coverageDate").textContent=overview?.generated_at?.slice(0,10)||"—";
+    $("coverageTitle").textContent=blocked ? "Account scan blocked"
+      : !coverage ? "Account coverage unavailable"
+      : complete ? "Account scan complete" : "Partial account coverage";
+    $("coverageDetail").textContent=blocked
+      ? "Showing the previous inventory. The account credential needs review."
+      : coverage ? `${coverage.evidence_collected ?? 0} repositories checked in this snapshot. Public projects are verified separately.`
+      : "Only the public project list is available.";
   }
 
   function renderAttention(){
