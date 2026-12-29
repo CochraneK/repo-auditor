@@ -218,6 +218,12 @@ Portfolio Command Center: https://cochranek.github.io/repo-auditor/
 
 源码在 `docs/`。Public Pages 是展示层，不是 private control plane。
 
+## Public audit reports
+
+The dashboard reads the published findings first. It checks each audited revision separately against the current default branch. If GitHub is unavailable, the report stays visible and freshness is unverified. A missing report is labeled unavailable.
+
+For an audit with explicit `freshness.ignore_paths`, a later revision only counts as equivalent if a complete forward comparison contains exclusively allowed paths. Use exact names or directory prefixes ending in `/**` for the dashboard. Both names of a renamed file must qualify. At the [GitHub comparison limit](https://docs.github.com/en/rest/commits/commits#compare-two-commits) of 300 files, review the full diff locally.
+
 ## Public publishing and account coverage
 
 Pushes rebuild the public registry using the repository workflow token. Only names verified as public and present in the registry are retained in the published readiness list. The existing monthly and manually requested account scans use `PORTFOLIO_AUDIT_TOKEN` separately. A missing or rejected account credential leaves the last snapshot date and counts intact, marks coverage as partial, and adds a warning to the job summary. Restore the read-only account credential in the repository’s Actions secrets, then run Portfolio Audit to refresh coverage. A successful public build alone does not establish account coverage.

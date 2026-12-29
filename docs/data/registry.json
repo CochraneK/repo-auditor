@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "owner": "CochraneK",
-  "snapshot_date": "2026-09-23",
+  "snapshot_date": "2026-12-29",
   "scope": "public-workbench",
   "privacy": {
     "public_repositories_only": true,
@@ -41,7 +41,7 @@
       "priority_score": 96,
       "priority_band": "P0-NOW",
       "reason": "2026-09-15 审计：继续保持 P0；先冻结功能扩张，修正“baseline”效度边界、收紧研究问题、拆分 Future Me、补版本化/测试，并修复 Future Me 渲染与本地数据隐私问题。",
-      "last_commit_date": "2026-09-15"
+      "last_commit_date": "2026-09-20"
     },
     {
       "name": "ai-uni",
@@ -50,7 +50,25 @@
       "priority_score": 95,
       "priority_band": "P0-NOW",
       "reason": "近期主打，但方向可能走偏；优先做去留/大改决策和路线校正。",
-      "last_commit_date": "2026-08-26"
+      "last_commit_date": "2026-09-20"
+    },
+    {
+      "name": "novel2game",
+      "visibility": "public",
+      "work_status": "CONTINUE",
+      "priority_score": 35,
+      "priority_band": "P3-LATER",
+      "reason": "后续还要继续打磨，但不是近期主线。",
+      "last_commit_date": "2026-09-30"
+    },
+    {
+      "name": "book-meal",
+      "visibility": "public",
+      "work_status": "STOP",
+      "priority_score": 0,
+      "priority_band": "STOP",
+      "reason": "沿用原项目的维护状态。旧审计保留在历史记录中，待新版本复核。",
+      "last_commit_date": "2026-11-27"
     },
     {
       "name": "persona-test",
@@ -59,7 +77,7 @@
       "priority_score": 50,
       "priority_band": "P2-PLANNED",
       "reason": "当前质量不满意，后续需要较大幅度重做。",
-      "last_commit_date": "2026-09-14"
+      "last_commit_date": "2026-09-16"
     },
     {
       "name": "repo-auditor",
@@ -68,17 +86,8 @@
       "priority_score": 65,
       "priority_band": "P2-PLANNED",
       "reason": "2026-09-17 自审：GO remediation、live visibility fail-closed、Public/Private publication boundary 与 Coverage/CI 分离均已收口；当前仅剩 LICENSE owner-choice 与 private PAT coverage external-blocked。",
-      "last_commit_date": "2026-09-17",
+      "last_commit_date": "2026-12-29",
       "latest_audit": "audits/repo-auditor-2026-09-17.md"
-    },
-    {
-      "name": "we-read-template",
-      "visibility": "public",
-      "work_status": "CONTINUE",
-      "priority_score": 35,
-      "priority_band": "P3-LATER",
-      "reason": "可复刻的 WeRead sanitized starter 已建立；后续主要随上游 we-read 的接口、隐私策略和兼容性变化维护。",
-      "last_commit_date": "2026-09-16"
     }
   ]
 }

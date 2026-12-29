@@ -103,12 +103,23 @@ def default_head(repository: str) -> str:
 def changed_files(repository: str, base: str, head: str) -> list[str]:
     repo = urllib.parse.quote(repository, safe="/")
     payload = request_json(f"/repos/{repo}/compare/{base}...{head}")
-    files = payload.get("files", []) if isinstance(payload, dict) else []
-    return [
-        str(item["filename"])
-        for item in files
-        if isinstance(item, dict) and isinstance(item.get("filename"), str)
-    ]
+    files = payload.get("files") if isinstance(payload, dict) else None
+    # A full 300-entry compare response can be a truncated list.
+    if not isinstance(files, list) or len(files) >= 300:
+        raise RuntimeError("Incomplete GitHub comparison")
+    if payload.get("status") != "ahead":
+        return []
+    paths = []
+    for item in files:
+        if not isinstance(item, dict) or not isinstance(item.get("filename"), str) or not item["filename"]:
+            raise RuntimeError("Invalid changed path")
+        paths.append(item["filename"])
+        if item.get("status") == "renamed" or "previous_filename" in item:
+            previous = item.get("previous_filename")
+            if not isinstance(previous, str) or not previous:
+                raise RuntimeError("Missing original path for renamed file")
+            paths.append(previous)
+    return paths
 
 
 def path_is_ignored(path: str, patterns: list[str]) -> bool:

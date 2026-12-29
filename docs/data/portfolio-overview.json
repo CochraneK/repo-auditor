@@ -105,22 +105,6 @@
       "continuity_full": false,
       "unpinned_action_refs": 0,
       "head_ci_green": false
-    },
-    {
-      "name": "we-read-template",
-      "ai_readiness_score": 60,
-      "ai_readiness_state": "PARTIAL",
-      "agents": true,
-      "handoff": false,
-      "status_file": false,
-      "decisions": false,
-      "architecture_doc": true,
-      "validation_documented": true,
-      "readme_visual": true,
-      "readme_quickstart": false,
-      "continuity_full": false,
-      "unpinned_action_refs": 0,
-      "head_ci_green": false
     }
   ],
   "privacy": {
